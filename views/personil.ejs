@@ -1,0 +1,135 @@
+<%- include('partials/head', { title: 'Personil & Saldo Film' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { active: 'personil' }) %>
+
+<div class="content-wrapper">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6"><h1 class="m-0">Data Personil & Saldo Film</h1></div>
+        <div class="col-sm-6 text-right">
+          <button class="btn btn-primary" data-toggle="modal" data-target="#modalPersonil">
+            <i class="fas fa-user-plus mr-1"></i> Tambah Personil
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <div class="alert alert-info">
+        Total Film Reshoot / Gagal Keseluruhan: <strong id="totalReshoot">0</strong> lembar
+      </div>
+      <div class="card card-primary card-outline">
+        <div class="card-body table-responsive">
+          <table id="tablePersonil" class="table table-bordered table-striped table-sm">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Personil</th>
+                <th>No. HP</th>
+                <th>Daerah Penempatan</th>
+                <th>Saldo Film 4x10</th>
+                <th>Saldo Film 4x15</th>
+                <th>Reshoot</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal fade" id="modalPersonil">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formPersonil">
+        <div class="modal-header">
+          <h4 class="modal-title">Tambah Personil</h4>
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" id="perNama" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>No. HP (Digunakan sebagai Username Mobile)</label>
+            <input type="text" id="perNohp" class="form-control" required>
+          </div>
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <label>Saldo Film 4x10</label>
+              <input type="number" id="perPendek" class="form-control" value="100">
+            </div>
+            <div class="col-md-6 form-group">
+              <label>Saldo Film 4x15</label>
+              <input type="number" id="perPanjang" class="form-control" value="50">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+  let tablePer;
+  function loadPersonils() {
+    $.get('/api/personils', function(res) {
+      if (tablePer) tablePer.destroy();
+      let totalReshoot = 0;
+      const tbody = $('#tablePersonil tbody').empty();
+      res.data.forEach((p, idx) => {
+        totalReshoot += Number(p.reshoot || 0);
+        tbody.append(`
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${p.nama}</strong></td>
+            <td>${p.nohp}</td>
+            <td>${p.daerah_nama}</td>
+            <td><span class="badge badge-info">${p.saldo_film_pendek}</span></td>
+            <td><span class="badge badge-secondary">${p.saldo_film_panjang}</span></td>
+            <td><span class="badge badge-danger">${p.reshoot}</span></td>
+            <td>
+              <button class="btn btn-xs btn-danger" onclick="deletePersonil(${p.id})"><i class="fas fa-trash"></i> Hapus</button>
+            </td>
+          </tr>
+        `);
+      });
+      $('#totalReshoot').text(totalReshoot);
+      tablePer = $('#tablePersonil').DataTable({ pageLength: 10 });
+    });
+  }
+  function deletePersonil(id) {
+    if (!confirm('Hapus personil ini?')) return;
+    $.ajax({ url: '/api/personils/' + id, method: 'DELETE', success: () => loadPersonils() });
+  }
+  $(function() {
+    loadPersonils();
+    $('#formPersonil').on('submit', function(e) {
+      e.preventDefault();
+      $.ajax({
+        url: '/api/personils',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+          nama: $('#perNama').val(),
+          nohp: $('#perNohp').val(),
+          saldo_film_pendek: $('#perPendek').val(),
+          saldo_film_panjang: $('#perPanjang').val(),
+        }),
+        success: () => { $('#modalPersonil').modal('hide'); $('#formPersonil')[0].reset(); loadPersonils(); }
+      });
+    });
+  });
+</script>

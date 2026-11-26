@@ -1,0 +1,290 @@
+<%- include('partials/head', { title: 'Data Project' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { active: 'project' }) %>
+
+<div class="content-wrapper">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6"><h1 class="m-0">Data Project</h1></div>
+        <div class="col-sm-6 text-right">
+          <button class="btn btn-primary" data-toggle="modal" data-target="#modalProject" onclick="openCreateProject()">
+            <i class="fas fa-plus mr-1"></i> Tambah Project
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <div class="card card-primary card-outline">
+        <div class="card-header">
+          <div class="row align-items-center">
+            <div class="col-md-4">
+              <label class="mb-1 small">Filter Status Project</label>
+              <select id="filterStatus" class="form-control form-control-sm">
+                <option value="">Semua Status</option>
+                <option value="sedang berlangsung">Sedang Berlangsung</option>
+                <option value="pending">Pending</option>
+                <option value="dokumen_diproses">Dokumen Diproses</option>
+                <option value="dokumen_complete">Dokumen Complete</option>
+                <option value="invoice_dibuat">Invoice Dibuat</option>
+                <option value="invoice_dikirim">Invoice Dikirim</option>
+                <option value="lunas">Lunas</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card-body table-responsive">
+          <table id="tableProject" class="table table-bordered table-striped table-sm">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>No. PO</th>
+                <th>Client</th>
+                <th>Pekerjaan</th>
+                <th>Rentang Waktu</th>
+                <th>Nominal</th>
+                <th>Status</th>
+                <th width="220">Aksi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Form Project -->
+<div class="modal fade" id="modalProject">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="formProject">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modalProjectTitle">Tambah Project</h4>
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" id="projId">
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <label>Client</label>
+              <select name="idclient" id="projClient" class="form-control" required>
+                <% clients.forEach(function(c) { %>
+                  <option value="<%= c.id %>"><%= c.nama_perusahaan %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-6 form-group">
+              <label>Nomor PO</label>
+              <input type="text" name="no_po" id="projNoPo" class="form-control" required>
+            </div>
+            <div class="col-md-12 form-group">
+              <label>Pekerjaan</label>
+              <input type="text" name="pekerjaan" id="projPekerjaan" class="form-control" required>
+            </div>
+            <div class="col-md-4 form-group">
+              <label>Tanggal Mulai</label>
+              <input type="date" name="rentang_waktu_awal" id="projMulai" class="form-control" required>
+            </div>
+            <div class="col-md-4 form-group">
+              <label>Tanggal Selesai</label>
+              <input type="date" name="rentang_waktu_akhir" id="projSelesai" class="form-control" required>
+            </div>
+            <div class="col-md-4 form-group">
+              <label>Estimasi Nominal (Rp)</label>
+              <input type="number" name="nominal" id="projNominal" class="form-control" value="0">
+            </div>
+            <div class="col-md-6 form-group">
+              <label>PIC Lapangan</label>
+              <input type="text" name="pic" id="projPic" class="form-control">
+            </div>
+            <div class="col-md-6 form-group">
+              <label>No. Telp PIC</label>
+              <input type="text" name="no_telp_pic" id="projTelp" class="form-control">
+            </div>
+            <div class="col-md-12 form-group">
+              <label>Keterangan</label>
+              <textarea name="keterangan" id="projKet" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Set Status -->
+<div class="modal fade" id="modalStatus">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formStatus">
+        <div class="modal-header">
+          <h4 class="modal-title">Update Status & Tracking Project</h4>
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="statusProjId">
+          <div class="form-group">
+            <label>Status Baru</label>
+            <select id="statusVal" class="form-control" required>
+              <option value="sedang berlangsung">Sedang Berlangsung</option>
+              <option value="pending">Pending</option>
+              <option value="dokumen_diproses">Dokumen Diproses</option>
+              <option value="dokumen_complete">Dokumen Complete</option>
+              <option value="invoice_dibuat">Invoice Dibuat</option>
+              <option value="invoice_dikirim">Invoice Dikirim</option>
+              <option value="lunas">Lunas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Keterangan Progress</label>
+            <textarea id="statusKet" class="form-control" rows="2" required></textarea>
+          </div>
+          <hr>
+          <h6>Riwayat Tracking:</h6>
+          <ul id="trackingHistory" class="list-group list-group-flush small"></ul>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
+          <button type="submit" class="btn btn-info">Simpan Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+  let table;
+  function formatRupiah(n) {
+    return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+  }
+  function statusBadge(s) {
+    const map = {
+      'sedang berlangsung': 'badge-info',
+      'pending': 'badge-warning',
+      'dokumen_diproses': 'badge-secondary',
+      'dokumen_complete': 'badge-primary',
+      'invoice_dibuat': 'badge-primary',
+      'invoice_dikirim': 'badge-dark',
+      'lunas': 'badge-success'
+    };
+    return `<span class="badge ${map[s] || 'badge-light'}">${s}</span>`;
+  }
+
+  function loadProjects() {
+    const status = $('#filterStatus').val();
+    $.get('/api/projects', { status }, function(res) {
+      if (table) table.destroy();
+      const tbody = $('#tableProject tbody').empty();
+      res.data.forEach((p, idx) => {
+        tbody.append(`
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${p.no_po}</strong></td>
+            <td>${p.client_nama}</td>
+            <td>${p.pekerjaan}<br><small class="text-muted">${p.keterangan || ''}</small></td>
+            <td>${p.rentang_waktu_awal} s/d ${p.rentang_waktu_akhir}</td>
+            <td>${formatRupiah(p.nominal)}</td>
+            <td>${statusBadge(p.status)}</td>
+            <td>
+              ${p.status !== 'lunas' ? `<button class="btn btn-xs btn-primary" onclick="editProject(${p.id})"><i class="fas fa-edit"></i> Edit</button>
+              <button class="btn btn-xs btn-danger" onclick="deleteProject(${p.id})"><i class="fas fa-trash"></i></button>` : ''}
+              <button class="btn btn-xs btn-info" onclick="openStatusModal(${p.id}, '${p.status}')"><i class="fas fa-tasks"></i> Status</button>
+            </td>
+          </tr>
+        `);
+      });
+      table = $('#tableProject').DataTable({ pageLength: 10 });
+    });
+  }
+
+  function openCreateProject() {
+    $('#modalProjectTitle').text('Tambah Project');
+    $('#formProject')[0].reset();
+    $('#projId').val('');
+  }
+
+  function editProject(id) {
+    $.get('/api/projects/' + id, function(p) {
+      $('#modalProjectTitle').text('Edit Project');
+      $('#projId').val(p.id);
+      $('#projClient').val(p.idclient);
+      $('#projNoPo').val(p.no_po);
+      $('#projPekerjaan').val(p.pekerjaan);
+      $('#projMulai').val(p.rentang_waktu_awal);
+      $('#projSelesai').val(p.rentang_waktu_akhir);
+      $('#projNominal').val(p.nominal);
+      $('#projPic').val(p.pic);
+      $('#projTelp').val(p.no_telp_pic);
+      $('#projKet').val(p.keterangan);
+      $('#modalProject').modal('show');
+    });
+  }
+
+  function deleteProject(id) {
+    if (!confirm('Hapus project ini?')) return;
+    $.ajax({ url: '/api/projects/' + id, method: 'DELETE', success: () => loadProjects() });
+  }
+
+  function openStatusModal(id, currentStatus) {
+    $('#statusProjId').val(id);
+    $('#statusVal').val(currentStatus);
+    $('#statusKet').val('');
+    $.get('/api/projects/' + id + '/tracking', function(res) {
+      const ul = $('#trackingHistory').empty();
+      res.data.forEach(t => {
+        ul.append(`<li class="list-group-item px-0 py-1"><strong>${t.status}</strong> - ${t.keterangan} <span class="text-muted float-right">${t.created_at}</span></li>`);
+      });
+      $('#modalStatus').modal('show');
+    });
+  }
+
+  $(function() {
+    loadProjects();
+    $('#filterStatus').on('change', loadProjects);
+
+    $('#formProject').on('submit', function(e) {
+      e.preventDefault();
+      const id = $('#projId').val();
+      const url = id ? '/api/projects/' + id : '/api/projects';
+      const method = id ? 'PUT' : 'POST';
+      $.ajax({
+        url, method,
+        contentType: 'application/json',
+        data: JSON.stringify({
+          idclient: $('#projClient').val(),
+          no_po: $('#projNoPo').val(),
+          pekerjaan: $('#projPekerjaan').val(),
+          rentang_waktu_awal: $('#projMulai').val(),
+          rentang_waktu_akhir: $('#projSelesai').val(),
+          nominal: $('#projNominal').val(),
+          pic: $('#projPic').val(),
+          no_telp_pic: $('#projTelp').val(),
+          keterangan: $('#projKet').val(),
+        }),
+        success: () => { $('#modalProject').modal('hide'); loadProjects(); }
+      });
+    });
+
+    $('#formStatus').on('submit', function(e) {
+      e.preventDefault();
+      const id = $('#statusProjId').val();
+      $.ajax({
+        url: '/api/projects/' + id + '/status',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ status: $('#statusVal').val(), keterangan: $('#statusKet').val() }),
+        success: () => { $('#modalStatus').modal('hide'); loadProjects(); }
+      });
+    });
+  });
+</script>

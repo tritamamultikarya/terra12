@@ -1,0 +1,78 @@
+<%- include('partials/head', { title: 'Pegawai & Absensi' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { active: 'pegawai' }) %>
+
+<div class="content-wrapper">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6"><h1 class="m-0">Data Pegawai & Absensi</h1></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <div class="card card-primary card-outline card-outline-tabs">
+        <div class="card-header p-0 border-bottom-0">
+          <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="pill" href="#tab-absensi">Rekap Absensi Harian</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="pill" href="#tab-pegawai">Master Pegawai</a></li>
+          </ul>
+        </div>
+        <div class="card-body">
+          <div class="tab-content">
+            <div class="tab-pane fade show active table-responsive" id="tab-absensi">
+              <table class="table table-bordered table-striped table-sm">
+                <thead>
+                  <tr>
+                    <th>No</th><th>NIK</th><th>Nama</th><th>Hari / Tanggal</th><th>Datang</th><th>Pulang</th><th>Izin</th><th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% absensis.forEach(function(a, i) { %>
+                    <tr>
+                      <td><%= i + 1 %></td>
+                      <td><code><%= a.nik %></code></td>
+                      <td><strong><%= a.nama %></strong></td>
+                      <td><%= a.hari %>, <%= a.tanggal %></td>
+                      <td><span class="badge badge-success"><%= a.datang %></span></td>
+                      <td><span class="badge badge-info"><%= a.pulang %></span></td>
+                      <td><%= a.izin %></td>
+                      <td><%= a.keterangan %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tab-pane fade table-responsive" id="tab-pegawai">
+              <table class="table table-bordered table-striped table-sm">
+                <thead>
+                  <tr>
+                    <th>No</th><th>NIK</th><th>Nama</th><th>Jabatan / Tipe</th><th>Tgl Masuk</th><th>Agama</th><th>Alamat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% pegawais.forEach(function(pg, i) { %>
+                    <tr>
+                      <td><%= i + 1 %></td>
+                      <td><code><%= pg.nik %></code></td>
+                      <td><strong><%= pg.nama %></strong></td>
+                      <td><%= pg.nama_tipe %></td>
+                      <td><%= pg.tanggal_masuk %></td>
+                      <td><%= pg.nama_agama %></td>
+                      <td><%= pg.alamat %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

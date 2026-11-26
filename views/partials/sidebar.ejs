@@ -1,0 +1,85 @@
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+  <a href="/home" class="brand-link">
+    <img src="/img/symbol.png" alt="Terra Logo" class="brand-image img-circle elevation-3" style="opacity: .9; background: #fff; padding: 2px;">
+    <span class="brand-text font-weight-light"><b>TERRA</b> System</span>
+  </a>
+
+  <div class="sidebar">
+    <div class="user-panel mt-3 pb-3 mb-3 d-flex align-items-center">
+      <div class="image">
+        <img src="/img/Nophoto.jpeg" class="img-circle elevation-2" alt="User Image">
+      </div>
+      <div class="info">
+        <a href="/home" class="d-block"><%= user.name %></a>
+        <small class="text-muted"><%= user.role %></small>
+      </div>
+    </div>
+
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-item">
+          <a href="/home" class="nav-link <%= active === 'home' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+
+        <li class="nav-header">OPERASIONAL & PROJECT</li>
+        <li class="nav-item">
+          <a href="/project" class="nav-link <%= active === 'project' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-briefcase"></i>
+            <p>Data Project</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/penjadwalan" class="nav-link <%= active === 'penjadwalan' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-calendar-check"></i>
+            <p>Penjadwalan Personil</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/timesheet" class="nav-link <%= active === 'timesheet' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-clipboard-list"></i>
+            <p>TimeSheet & Daily Report</p>
+          </a>
+        </li>
+
+        <li class="nav-header">KEUANGAN & PENAGIHAN</li>
+        <li class="nav-item">
+          <a href="/invoice" class="nav-link <%= active === 'invoice' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-file-invoice-dollar"></i>
+            <p>Invoice & Kwitansi</p>
+          </a>
+        </li>
+
+        <li class="nav-header">SDM & PERSONIL</li>
+        <li class="nav-item">
+          <a href="/personil" class="nav-link <%= active === 'personil' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-hard-hat"></i>
+            <p>Personil & Saldo Film</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/pegawai" class="nav-link <%= active === 'pegawai' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-users"></i>
+            <p>Pegawai & Absensi</p>
+          </a>
+        </li>
+
+        <li class="nav-header">GUDANG & MASTER DATA</li>
+        <li class="nav-item">
+          <a href="/barang" class="nav-link <%= active === 'barang' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-boxes"></i>
+            <p>Barang & Kalibrasi</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/client" class="nav-link <%= active === 'client' ? 'active' : '' %>">
+            <i class="nav-icon fas fa-building"></i>
+            <p>Data Client</p>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</aside>

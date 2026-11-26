@@ -1,0 +1,188 @@
+<%- include('partials/head', { title: 'Invoice & Kwitansi' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { active: 'invoice' }) %>
+
+<div class="content-wrapper">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6"><h1 class="m-0">Manajemen Invoice</h1></div>
+        <div class="col-sm-6 text-right">
+          <button class="btn btn-primary" data-toggle="modal" data-target="#modalInvoice">
+            <i class="fas fa-plus mr-1"></i> Buat Invoice Baru
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <div class="card card-success card-outline">
+        <div class="card-header">
+          <div class="row">
+            <div class="col-md-4">
+              <label class="small mb-1">Filter Tagihan</label>
+              <select id="filterInvoice" class="form-control form-control-sm">
+                <option value="semua">Semua Invoice</option>
+                <option value="belum_bayar">Belum Lunas</option>
+                <option value="telat">Jatuh Tempo (Telat)</option>
+                <option value="invoice_dikirim">Invoice Dikirim</option>
+                <option value="lunas">Lunas</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card-body table-responsive">
+          <table id="tableInvoice" class="table table-bordered table-striped table-sm">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>No. Invoice</th>
+                <th>Client / Project</th>
+                <th>Tgl Buat</th>
+                <th>Jatuh Tempo</th>
+                <th>Subtotal</th>
+                <th>PPN (11%)</th>
+                <th>PPh 23</th>
+                <th>Grand Total</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Create Invoice -->
+<div class="modal fade" id="modalInvoice">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="formInvoice">
+        <div class="modal-header">
+          <h4 class="modal-title">Buat Invoice Project</h4>
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <label>Pilih Project</label>
+              <select id="invProject" class="form-control" required>
+                <% projects.forEach(function(p) { %>
+                  <option value="<%= p.id %>"><%= p.no_po %> - <%= p.pekerjaan %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-3 form-group">
+              <label>Nomor Invoice</label>
+              <input type="text" id="invNomor" class="form-control" value="INV/TMK/XI/2026/004" required>
+            </div>
+            <div class="col-md-3 form-group">
+              <label>Tanggal Buat</label>
+              <input type="date" id="invTanggal" class="form-control" value="2026-11-25" required>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-4 form-group">
+              <label>Harga Project / Subtotal (Rp)</label>
+              <input type="number" id="invHarga" class="form-control" value="25000000" required oninput="calcTax()">
+            </div>
+            <div class="col-md-4 form-group">
+              <label>PPN 11% (Rp)</label>
+              <input type="number" id="invPpn" class="form-control" value="2750000" required>
+            </div>
+            <div class="col-md-4 form-group">
+              <label>PPh 23 2% (Rp)</label>
+              <input type="number" id="invPph" class="form-control" value="500000" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Catatan Tambahan / Rekening</label>
+            <textarea id="invAdditional" class="form-control" rows="2">Pembayaran via transfer Bank Mandiri Cab. Cilegon a.n. PT Tritama Multikarya</textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-success">Simpan Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+  let tableInv;
+  function rp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+  function calcTax() {
+    const h = Number($('#invHarga').val() || 0);
+    $('#invPpn').val(Math.round(h * 0.11));
+    $('#invPph').val(Math.round(h * 0.02));
+  }
+
+  function loadInvoices() {
+    $.get('/api/invoices', { filter: $('#filterInvoice').val() }, function(res) {
+      if (tableInv) tableInv.destroy();
+      const tbody = $('#tableInvoice tbody').empty();
+      res.data.forEach((inv, idx) => {
+        tbody.append(`
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${inv.nomor}</strong></td>
+            <td>${inv.nama_perusahaan}<br><small class="text-muted">${inv.pekerjaan}</small></td>
+            <td>${inv.tanggal_buat}</td>
+            <td>${inv.tanggal_kadaluarsa}</td>
+            <td>${rp(inv.harga_project)}</td>
+            <td>${rp(inv.ppn)}</td>
+            <td>${rp(inv.pph)}</td>
+            <td><strong>${rp(inv.total)}</strong></td>
+            <td><span class="badge ${inv.status === 'lunas' ? 'badge-success' : 'badge-warning'}">${inv.status}</span></td>
+            <td>
+              <a href="/invoice/${inv.id}/cetak" target="_blank" class="btn btn-xs btn-dark"><i class="fas fa-print"></i> Cetak</a>
+              ${inv.status !== 'lunas' ? `<button class="btn btn-xs btn-success" onclick="markPaid(${inv.id})"><i class="fas fa-check"></i> Lunas</button>` : ''}
+              <button class="btn btn-xs btn-danger" onclick="deleteInv(${inv.id})"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>
+        `);
+      });
+      tableInv = $('#tableInvoice').DataTable({ pageLength: 10 });
+    });
+  }
+
+  function markPaid(id) {
+    if (!confirm('Tandai invoice ini sebagai LUNAS?')) return;
+    $.post('/api/invoices/' + id + '/lunas', () => loadInvoices());
+  }
+
+  function deleteInv(id) {
+    if (!confirm('Hapus invoice ini?')) return;
+    $.ajax({ url: '/api/invoices/' + id, method: 'DELETE', success: () => loadInvoices() });
+  }
+
+  $(function() {
+    loadInvoices();
+    $('#filterInvoice').on('change', loadInvoices);
+    $('#formInvoice').on('submit', function(e) {
+      e.preventDefault();
+      $.ajax({
+        url: '/api/invoices',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+          idproject: $('#invProject').val(),
+          nomor: $('#invNomor').val(),
+          tanggal_buat: $('#invTanggal').val(),
+          harga_project: $('#invHarga').val(),
+          ppn: $('#invPpn').val(),
+          pph: $('#invPph').val(),
+          additional: $('#invAdditional').val(),
+        }),
+        success: () => { $('#modalInvoice').modal('hide'); loadInvoices(); }
+      });
+    });
+  });
+</script>

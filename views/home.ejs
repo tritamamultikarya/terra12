@@ -1,0 +1,163 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { active: 'home' }) %>
+
+<div class="content-wrapper">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1 class="m-0">Dashboard Operasional TERRA</h1>
+        </div>
+        <div class="col-sm-6">
+          <ol class="breadcrumb float-sm-right">
+            <li class="breadcrumb-item"><a href="/home">Home</a></li>
+            <li class="breadcrumb-item active">Dashboard</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-lg-3 col-6">
+          <div class="small-box bg-info">
+            <div class="inner">
+              <h3><%= stats.activeProjects %></h3>
+              <p>Project Berlangsung</p>
+            </div>
+            <div class="icon"><i class="fas fa-briefcase"></i></div>
+            <a href="/project" class="small-box-footer">Lihat Project <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+          <div class="small-box bg-success">
+            <div class="inner">
+              <h3>Rp <%= (stats.totalInvoicePaid / 1000000).toFixed(1) %> Jt</h3>
+              <p>Invoice Lunas (<%= stats.paidInvoicesCount %>)</p>
+            </div>
+            <div class="icon"><i class="fas fa-file-invoice-dollar"></i></div>
+            <a href="/invoice" class="small-box-footer">Kelola Invoice <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+          <div class="small-box bg-warning">
+            <div class="inner">
+              <h3><%= stats.pendingTimesheets %></h3>
+              <p>TimeSheet Menunggu Approval</p>
+            </div>
+            <div class="icon"><i class="fas fa-clipboard-check"></i></div>
+            <a href="/timesheet" class="small-box-footer">Review TimeSheet <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+          <div class="small-box bg-danger">
+            <div class="inner">
+              <h3><%= stats.totalPersonil %></h3>
+              <p>Personil NDT Aktif</p>
+            </div>
+            <div class="icon"><i class="fas fa-hard-hat"></i></div>
+            <a href="/personil" class="small-box-footer">Detail Personil <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-7">
+          <div class="card card-primary card-outline">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fas fa-map-marker-alt mr-2"></i>Sebaran Daerah Personil & Project</h3>
+            </div>
+            <div class="card-body table-responsive p-0">
+              <table class="table table-hover text-nowrap">
+                <thead>
+                  <tr>
+                    <th>Personil</th>
+                    <th>Daerah Project</th>
+                    <th>Saldo Film (4x10 / 4x15)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% daerahPersonils.forEach(function(dp) { %>
+                    <tr>
+                      <td><strong><%= dp.nama %></strong><br><small class="text-muted"><%= dp.nohp %></small></td>
+                      <td><%= dp.nama_daerah %></td>
+                      <td>
+                        <span class="badge badge-info">4x10: <%= dp.saldo_film_pendek %></span>
+                        <span class="badge badge-secondary">4x15: <%= dp.saldo_film_panjang %></span>
+                      </td>
+                      <td>
+                        <span class="badge <%= dp.status === 'On Duty' ? 'badge-success' : 'badge-warning' %>"><%= dp.status %></span>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-5">
+          <div class="card card-info card-outline">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fas fa-chart-pie mr-2"></i>Status Project</h3>
+            </div>
+            <div class="card-body">
+              <canvas id="projectStatusChart" style="min-height: 230px; height: 230px; max-height: 230px; max-width: 100%;"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fas fa-globe-asia mr-2"></i>Daftar Daerah Operasional Project</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <% daerahProjects.forEach(function(d) { %>
+                  <div class="col-md-4 col-sm-6 mb-2">
+                    <div class="info-box mb-2 bg-light">
+                      <span class="info-box-icon bg-primary"><i class="fas fa-map-pin"></i></span>
+                      <div class="info-box-content">
+                        <span class="info-box-text"><strong><%= d.nama_daerah %></strong></span>
+                        <span class="info-box-number small text-muted"><%= d.latitude %>, <%= d.longitude %></span>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+  $(function () {
+    var ctx = document.getElementById('projectStatusChart').getContext('2d');
+    var statusCounts = <%- JSON.stringify(stats.statusCounts) %>;
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(statusCounts),
+        datasets: [{
+          data: Object.values(statusCounts),
+          backgroundColor: ['#17a2b8', '#ffc107', '#007bff', '#6c757d', '#28a745']
+        }]
+      },
+      options: { maintainAspectRatio: false, responsive: true }
+    });
+  });
+</script>

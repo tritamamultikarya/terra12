@@ -1,0 +1,136 @@
+<%- include('partials/head', { title: 'Gudang & Kalibrasi Barang' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { active: 'barang' }) %>
+
+<div class="content-wrapper">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6"><h1 class="m-0">Gudang Barang & Kalibrasi Alat</h1></div>
+        <div class="col-sm-6 text-right">
+          <button class="btn btn-primary" data-toggle="modal" data-target="#modalBarang">
+            <i class="fas fa-plus mr-1"></i> Tambah Barang
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <div class="card card-dark card-outline">
+        <div class="card-body table-responsive">
+          <table id="tableBarang" class="table table-bordered table-striped table-sm">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Barang / Alat</th>
+                <th>Kategori</th>
+                <th>No. Seri</th>
+                <th>Stok</th>
+                <th>Habis Pakai</th>
+                <th>Tgl Kalibrasi</th>
+                <th>Expired Kalibrasi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal fade" id="modalBarang">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formBarang">
+        <div class="modal-header">
+          <h4 class="modal-title">Tambah Barang / Alat</h4>
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nama Barang</label>
+            <input type="text" id="brgNama" class="form-control" required>
+          </div>
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <label>No. Seri</label>
+              <input type="text" id="brgSeri" class="form-control" required>
+            </div>
+            <div class="col-md-6 form-group">
+              <label>Stok Awal</label>
+              <input type="number" id="brgStok" class="form-control" value="10" required>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <label>Tanggal Kalibrasi</label>
+              <input type="date" id="brgKalibrasi" class="form-control" value="2026-11-01">
+            </div>
+            <div class="col-md-6 form-group">
+              <label>Expired Kalibrasi</label>
+              <input type="date" id="brgExpired" class="form-control" value="2027-11-01">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+  let tableBrg;
+  function loadBarangs() {
+    $.get('/api/barangs', function(res) {
+      if (tableBrg) tableBrg.destroy();
+      const tbody = $('#tableBarang tbody').empty();
+      res.data.forEach((b, idx) => {
+        tbody.append(`
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${b.nama_barang}</strong><br><small class="text-muted">${b.keterangan || ''}</small></td>
+            <td>${b.kategori_nama}</td>
+            <td><code>${b.no_seri}</code></td>
+            <td><strong>${b.stok}</strong> ${b.satuan_nama}</td>
+            <td><span class="badge ${b.habis_pakai === 'Ya' ? 'badge-warning' : 'badge-info'}">${b.habis_pakai}</span></td>
+            <td>${b.tanggal_kalibrasi}</td>
+            <td>${b.expired_kalibrasi}</td>
+            <td><button class="btn btn-xs btn-danger" onclick="deleteBarang(${b.id})"><i class="fas fa-trash"></i></button></td>
+          </tr>
+        `);
+      });
+      tableBrg = $('#tableBarang').DataTable({ pageLength: 10 });
+    });
+  }
+  function deleteBarang(id) {
+    if (!confirm('Hapus barang ini?')) return;
+    $.ajax({ url: '/api/barangs/' + id, method: 'DELETE', success: () => loadBarangs() });
+  }
+  $(function() {
+    loadBarangs();
+    $('#formBarang').on('submit', function(e) {
+      e.preventDefault();
+      $.ajax({
+        url: '/api/barangs',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+          nama_barang: $('#brgNama').val(),
+          no_seri: $('#brgSeri').val(),
+          stok: Number($('#brgStok').val()),
+          tanggal_kalibrasi: $('#brgKalibrasi').val(),
+          expired_kalibrasi: $('#brgExpired').val(),
+        }),
+        success: () => { $('#modalBarang').modal('hide'); $('#formBarang')[0].reset(); loadBarangs(); }
+      });
+    });
+  });
+</script>

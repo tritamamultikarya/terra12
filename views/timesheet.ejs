@@ -1,0 +1,76 @@
+<%- include('partials/head', { title: 'TimeSheet & Daily Report' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { active: 'timesheet' }) %>
+
+<div class="content-wrapper">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6"><h1 class="m-0">TimeSheet & Daily Report</h1></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <div class="card card-warning card-outline">
+        <div class="card-body table-responsive">
+          <table id="tableTimesheet" class="table table-bordered table-striped table-sm">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Client & Project</th>
+                <th>Shift / Daerah</th>
+                <th>Film 4x10 (A/P/S/G)</th>
+                <th>Film 4x15 (A/P/S/G)</th>
+                <th>Ops Cost & Kendaraan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+  let tableTs;
+  function loadTimesheets() {
+    $.get('/api/timesheets', function(res) {
+      if (tableTs) tableTs.destroy();
+      const tbody = $('#tableTimesheet tbody').empty();
+      res.data.forEach((t, idx) => {
+        tbody.append(`
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${t.tanggal}</td>
+            <td><strong>${t.client_nama}</strong><br><small>${t.nama_project}</small></td>
+            <td>${t.shift}<br><small class="text-muted">${t.daerah_nama}</small></td>
+            <td>${t.ambil_film_pendek} / ${t.produksi_film_pendek} / ${t.sisa_film_pendek} / <span class="text-danger">${t.gagal_film_pendek}</span></td>
+            <td>${t.ambil_film_panjang} / ${t.produksi_film_panjang} / ${t.sisa_film_panjang} / <span class="text-danger">${t.gagal_film_panjang}</span></td>
+            <td>Rp ${Number(t.operasional_cost).toLocaleString('id-ID')}<br><small>${t.kendaraan}</small></td>
+            <td><span class="badge ${t.status === 'disetujui' ? 'badge-success' : 'badge-warning'}">${t.status}</span></td>
+            <td>
+              ${t.status !== 'disetujui' ? `<button class="btn btn-xs btn-success" onclick="approveTs(${t.id})"><i class="fas fa-check"></i> Setujui</button>` : ''}
+              <button class="btn btn-xs btn-danger" onclick="deleteTs(${t.id})"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>
+        `);
+      });
+      tableTs = $('#tableTimesheet').DataTable({ pageLength: 10 });
+    });
+  }
+  function approveTs(id) {
+    $.post('/api/timesheets/' + id + '/approve', () => loadTimesheets());
+  }
+  function deleteTs(id) {
+    if (!confirm('Hapus timesheet ini?')) return;
+    $.ajax({ url: '/api/timesheets/' + id, method: 'DELETE', success: () => loadTimesheets() });
+  }
+  $(loadTimesheets);
+</script>

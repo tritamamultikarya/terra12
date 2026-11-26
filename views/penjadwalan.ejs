@@ -1,0 +1,705 @@
+<%- include('partials/head', { title: 'Penjadwalan Personil' }) %>
+<%- include('partials/navbar') %>
+<%- include('partials/sidebar', { active: 'penjadwalan' }) %>
+
+<div class="content-wrapper">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2 align-items-center">
+        <div class="col-sm-6">
+          <h1 class="m-0">Penjadwalan Personil</h1>
+          <small class="text-muted">Template otomatis H+1 (Besok: <strong><%= besok %></strong> | Hari ini: <%= hariIni %>)</small>
+        </div>
+        <div class="col-sm-6 text-right">
+          <div class="d-inline-flex align-items-center">
+            <label for="filterTanggal" class="mr-2 mb-0 small font-weight-bold">Tanggal:</label>
+            <input type="date" id="filterTanggal" class="form-control form-control-sm mr-2" value="<%= besok %>" style="width: 155px;">
+            <button class="btn btn-outline-secondary btn-sm mr-2" onclick="setBesok()" title="Reset ke H+1 (Besok)">
+              H+1 (Besok)
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="openCreateModal()">
+              <i class="fas fa-calendar-plus mr-1"></i> Buat Jadwal (Multiple Form)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <!-- KPI Summary Boxes -->
+      <div class="row">
+        <div class="col-md-3 col-sm-6">
+          <div class="info-box">
+            <span class="info-box-icon bg-info"><i class="fas fa-briefcase"></i></span>
+            <div class="info-box-content">
+              <span class="info-box-text">Daftar Pekerjaan</span>
+              <span class="info-box-number" id="statPekerjaan">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="info-box">
+            <span class="info-box-icon bg-success"><i class="fas fa-user-check"></i></span>
+            <div class="info-box-content">
+              <span class="info-box-text">Personil Terjadwal</span>
+              <span class="info-box-number" id="statTerjadwal">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="info-box">
+            <span class="info-box-icon bg-warning"><i class="fas fa-user-clock"></i></span>
+            <div class="info-box-content">
+              <span class="info-box-text">Belum Ada Pekerjaan</span>
+              <span class="info-box-number" id="statBelum">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="info-box">
+            <span class="info-box-icon bg-primary"><i class="fab fa-whatsapp"></i></span>
+            <div class="info-box-content">
+              <span class="info-box-text">Jadwal Tanggal Ini</span>
+              <span class="info-box-number" id="statJadwal">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Tabbed Panel -->
+      <div class="card card-primary card-outline card-outline-tabs">
+        <div class="card-header p-0 border-bottom-0">
+          <ul class="nav nav-tabs" id="jadwalTabs" role="tablist">
+            <li class="nav-item">
+              <a class="nav-link active" data-toggle="pill" href="#tab-pekerjaan">
+                <i class="fas fa-tasks mr-1"></i> Daftar Pekerjaan & Detail Personil
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-toggle="pill" href="#tab-terjadwal">
+                <i class="fas fa-user-check mr-1"></i> Personil Sudah Terjadwal
+                <span class="badge badge-success ml-1" id="badgeTerjadwal">0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-toggle="pill" href="#tab-belum">
+                <i class="fas fa-user-times mr-1"></i> Personil Belum Ada Pekerjaan
+                <span class="badge badge-warning ml-1" id="badgeBelum">0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-toggle="pill" href="#tab-riwayat">
+                <i class="fas fa-history mr-1"></i> Semua Jadwal & WhatsApp
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-body">
+          <div class="tab-content">
+            <!-- Tab 1: Daftar Pekerjaan & Detail Personil -->
+            <div class="tab-pane fade show active" id="tab-pekerjaan">
+              <div id="listPekerjaanContainer"></div>
+            </div>
+
+            <!-- Tab 2: Detail Personil Sudah Terjadwal -->
+            <div class="tab-pane fade table-responsive" id="tab-terjadwal">
+              <table class="table table-bordered table-striped table-sm" id="tableTerjadwal">
+                <thead class="thead-light">
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Personil</th>
+                    <th>No. HP</th>
+                    <th>Perusahaan / Client</th>
+                    <th>Daerah Project</th>
+                    <th>Pekerjaan</th>
+                    <th>Waktu</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <!-- Tab 3: Personil Belum Memiliki Pekerjaan -->
+            <div class="tab-pane fade table-responsive" id="tab-belum">
+              <div class="alert alert-light border mb-3 small">
+                <i class="fas fa-info-circle text-warning mr-1"></i>
+                Menampilkan daftar personil yang <strong>belum mendapatkan penugasan</strong> pada tanggal <strong class="selectedDateLabel"><%= besok %></strong>. Klik tombol <strong>Jadwalkan</strong> untuk menambahkan langsung ke form penjadwalan.
+              </div>
+              <table class="table table-bordered table-striped table-sm" id="tableBelum">
+                <thead class="thead-light">
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Personil</th>
+                    <th>No. HP</th>
+                    <th>Daerah Asal / Standby</th>
+                    <th>Saldo Film (4x10 / 4x15)</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <!-- Tab 4: Semua Jadwal & Riwayat -->
+            <div class="tab-pane fade table-responsive" id="tab-riwayat">
+              <table class="table table-bordered table-striped table-sm" id="tableJadwal">
+                <thead class="thead-light">
+                  <tr>
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>Revisi</th>
+                    <th>Status WA</th>
+                    <th>Penugasan Tim</th>
+                    <th width="210">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Multiple Form Penjadwalan (Template H+1) -->
+<div class="modal fade" id="modalJadwal">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <form id="formJadwal">
+        <div class="modal-header bg-primary text-white">
+          <h4 class="modal-title" id="modalJadwalTitle">
+            <i class="fas fa-calendar-check mr-2"></i>Form Penjadwalan Personil (Multiple Form)
+          </h4>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editJadwalId">
+
+          <div class="alert alert-info py-2 d-flex justify-content-between align-items-center flex-wrap">
+            <div class="small">
+              <i class="fas fa-magic mr-1"></i>
+              <strong>Template Jadwal H+1:</strong> Tanggal form otomatis diisi satu hari setelah hari ini (<strong><%= besok %></strong>). Anda dapat menambahkan beberapa blok perusahaan dan beberapa personil sekaligus.
+            </div>
+            <button type="button" class="btn btn-sm btn-light mt-1 mt-md-0" onclick="loadTemplateH1()">
+              <i class="fas fa-copy mr-1"></i> Muat Template dari Jadwal H+1
+            </button>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="font-weight-bold">Tanggal Penjadwalan (Default H+1)</label>
+              <input type="date" id="jadTanggal" class="form-control" value="<%= besok %>" required>
+            </div>
+            <div class="col-md-8 d-flex align-items-end justify-content-md-end mt-2 mt-md-0">
+              <button type="button" class="btn btn-success btn-sm" onclick="addCompanyBlock()">
+                <i class="fas fa-plus-circle mr-1"></i> Tambah Blok Perusahaan / Pekerjaan
+              </button>
+            </div>
+          </div>
+
+          <!-- Container Multiple Company Blocks -->
+          <div id="companyBlocksContainer"></div>
+
+          <div class="form-check mt-3 p-3 bg-light border rounded">
+            <input type="checkbox" class="form-check-input ml-1" id="sendWaOnSave" checked>
+            <label class="form-check-label ml-4 font-weight-bold text-success" for="sendWaOnSave">
+              <i class="fab fa-whatsapp mr-1"></i> Siapkan & Kirim Pesan Jadwal ke WhatsApp setelah disimpan
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save mr-1"></i> Simpan Jadwal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Preview & Kirim WhatsApp -->
+<div class="modal fade" id="modalWa">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title"><i class="fab fa-whatsapp mr-2"></i>Kirim Jadwal ke WhatsApp</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="waStatusAlert" class="alert alert-success py-2 small" style="display:none;"></div>
+        <label class="small text-muted">Preview Pesan WhatsApp:</label>
+        <pre id="waText" style="background: #f4f6f9; padding: 14px; border-radius: 6px; white-space: pre-wrap; font-size: 13px; border: 1px solid #dee2e6;"></pre>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <div>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyWaMessage()">
+            <i class="fas fa-copy mr-1"></i> Salin Pesan
+          </button>
+          <button type="button" class="btn btn-info btn-sm" id="btnTriggerWaGateway" onclick="triggerWaGateway()">
+            <i class="fas fa-paper-plane mr-1"></i> Kirim via Gateway
+          </button>
+        </div>
+        <div>
+          <a id="waMeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
+            <i class="fab fa-whatsapp mr-1"></i> Buka & Kirim di WhatsApp
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detail Personil Terjadwal -->
+<div class="modal fade" id="modalDetailPersonil">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title"><i class="fas fa-hard-hat mr-2"></i>Detail Jadwal Personil</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body" id="detailPersonilBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+  const BESOK = '<%= besok %>';
+  const CLIENTS = <%- JSON.stringify(clients) %>;
+  const DAERAHS = <%- JSON.stringify(daerahProjects) %>;
+  const PERSONILS = <%- JSON.stringify(personils) %>;
+  const PEKERJAANS = <%- JSON.stringify(pekerjaans) %>;
+
+  let currentSummary = null;
+  let activeWaJadwalId = null;
+  let blockCounter = 0;
+
+  function buildOptions(arr, idKey, labelKey, selectedVal) {
+    return arr.map(item => `<option value="${item[idKey]}" ${Number(selectedVal) === Number(item[idKey]) ? 'selected' : ''}>${item[labelKey]}</option>`).join('');
+  }
+
+  function addPersonilRow(blockId, preset = {}) {
+    const container = $(`#personilRows-${blockId}`);
+    const rowHtml = `
+      <div class="row personil-row align-items-center mb-2">
+        <div class="col-md-5 mb-1 mb-md-0">
+          <select class="form-control form-control-sm inp-personil" required>
+            ${buildOptions(PERSONILS, 'id', 'nama', preset.idpersonil)}
+          </select>
+        </div>
+        <div class="col-md-6 mb-1 mb-md-0">
+          <select class="form-control form-control-sm inp-pekerjaan" required>
+            ${buildOptions(PEKERJAANS, 'id', 'nama_pekerjaan', preset.idpekerjaan)}
+          </select>
+        </div>
+        <div class="col-md-1 text-right">
+          <button type="button" class="btn btn-outline-danger btn-xs" onclick="removePersonilRow(this, ${blockId})" title="Hapus Personil">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+    `;
+    container.append(rowHtml);
+  }
+
+  function removePersonilRow(btn, blockId) {
+    const container = $(`#personilRows-${blockId}`);
+    if (container.find('.personil-row').length <= 1) {
+      alert('Minimal harus ada 1 personil pada setiap blok perusahaan.');
+      return;
+    }
+    $(btn).closest('.personil-row').remove();
+  }
+
+  function addCompanyBlock(preset = {}) {
+    blockCounter++;
+    const bid = blockCounter;
+    const html = `
+      <div class="card card-outline card-secondary company-block mb-3" id="block-${bid}">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center">
+          <strong class="text-primary"><i class="fas fa-building mr-1"></i> Penugasan Perusahaan #${bid}</strong>
+          <button type="button" class="btn btn-danger btn-xs ml-auto" onclick="removeCompanyBlock(${bid})">
+            <i class="fas fa-trash mr-1"></i> Hapus Blok
+          </button>
+        </div>
+        <div class="card-body py-2">
+          <div class="row">
+            <div class="col-md-4 form-group mb-2">
+              <label class="small mb-1">Nama Perusahaan / Client</label>
+              <select class="form-control form-control-sm inp-client" required>
+                ${buildOptions(CLIENTS, 'id', 'nama_perusahaan', preset.idclient)}
+              </select>
+            </div>
+            <div class="col-md-3 form-group mb-2">
+              <label class="small mb-1">Daerah Project</label>
+              <select class="form-control form-control-sm inp-daerah" required>
+                ${buildOptions(DAERAHS, 'id', 'nama_daerah', preset.iddaerahproject)}
+              </select>
+            </div>
+            <div class="col-md-2 form-group mb-2">
+              <label class="small mb-1">Waktu</label>
+              <input type="text" class="form-control form-control-sm inp-waktu" value="${preset.waktu || '08:00 WIB'}" placeholder="08:00 WIB" required>
+            </div>
+            <div class="col-md-3 form-group mb-2">
+              <label class="small mb-1">Keterangan / Alat</label>
+              <input type="text" class="form-control form-control-sm inp-ket" value="${preset.keterangan || 'APD Lengkap & Survey Meter'}">
+            </div>
+          </div>
+          <div class="border-top pt-2 mt-1">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small font-weight-bold text-muted">Personil & Pekerjaan Ditugaskan:</span>
+              <button type="button" class="btn btn-outline-primary btn-xs" onclick="addPersonilRow(${bid})">
+                <i class="fas fa-user-plus mr-1"></i> Tambah Personil
+              </button>
+            </div>
+            <div id="personilRows-${bid}"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    $('#companyBlocksContainer').append(html);
+
+    const rows = Array.isArray(preset.personilRows) && preset.personilRows.length
+      ? preset.personilRows
+      : [{}];
+    rows.forEach(r => addPersonilRow(bid, r));
+  }
+
+  function removeCompanyBlock(bid) {
+    if ($('.company-block').length <= 1) {
+      alert('Minimal harus ada 1 blok perusahaan.');
+      return;
+    }
+    $(`#block-${bid}`).remove();
+  }
+
+  function populateBlocksFromItems(items) {
+    $('#companyBlocksContainer').empty();
+    blockCounter = 0;
+    if (!items || !items.length) {
+      addCompanyBlock();
+      return;
+    }
+    const grouped = new Map();
+    items.forEach(it => {
+      const key = `${it.idclient}|${it.iddaerahproject}|${it.waktu}|${it.keterangan || ''}`;
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          idclient: it.idclient,
+          iddaerahproject: it.iddaerahproject,
+          waktu: it.waktu,
+          keterangan: it.keterangan,
+          personilRows: [],
+        });
+      }
+      grouped.get(key).personilRows.push({
+        idpersonil: it.idpersonil,
+        idpekerjaan: it.idpekerjaan,
+      });
+    });
+    grouped.forEach(block => addCompanyBlock(block));
+  }
+
+  function openCreateModal(presetPersonilId = null) {
+    $('#editJadwalId').val('');
+    $('#modalJadwalTitle').html('<i class="fas fa-calendar-plus mr-2"></i>Buat Penjadwalan Personil (Template H+1)');
+    $('#jadTanggal').val($('#filterTanggal').val() || BESOK);
+    $('#companyBlocksContainer').empty();
+    blockCounter = 0;
+    if (presetPersonilId) {
+      addCompanyBlock({ personilRows: [{ idpersonil: presetPersonilId }] });
+    } else {
+      addCompanyBlock();
+    }
+    $('#modalJadwal').modal('show');
+  }
+
+  function loadTemplateH1() {
+    $.get('/api/penjadwalan/summary', { tanggal: BESOK }, function(res) {
+      if (res.schedules && res.schedules.length > 0) {
+        const allItems = res.schedules.flatMap(s => s.items);
+        populateBlocksFromItems(allItems);
+      } else {
+        $.get('/api/penjadwalan', function(allRes) {
+          if (allRes.data && allRes.data.length > 0) {
+            populateBlocksFromItems(allRes.data[0].items);
+          } else {
+            populateBlocksFromItems([]);
+          }
+        });
+      }
+      if (!$('#editJadwalId').val()) {
+        $('#jadTanggal').val(BESOK);
+      }
+    });
+  }
+
+  function editJadwal(id) {
+    $.get('/api/penjadwalan/' + id, function(res) {
+      if (!res.success) return;
+      const j = res.data;
+      $('#editJadwalId').val(j.id);
+      $('#modalJadwalTitle').html(`<i class="fas fa-edit mr-2"></i>Edit / Revisi Penjadwalan (Rev ${j.revisi})`);
+      $('#jadTanggal').val(j.tanggal);
+      populateBlocksFromItems(j.items);
+      $('#modalJadwal').modal('show');
+    });
+  }
+
+  function setBesok() {
+    $('#filterTanggal').val(BESOK);
+    loadDashboard();
+  }
+
+  function loadDashboard() {
+    const tanggal = $('#filterTanggal').val() || BESOK;
+    $('.selectedDateLabel').text(tanggal);
+
+    $.get('/api/penjadwalan/summary', { tanggal }, function(res) {
+      currentSummary = res;
+      $('#statPekerjaan').text(res.daftarPekerjaan.length);
+      $('#statTerjadwal').text(res.personilTerjadwal.length);
+      $('#statBelum').text(res.personilBelumTerjadwal.length);
+      $('#statJadwal').text(res.schedules.length);
+      $('#badgeTerjadwal').text(res.personilTerjadwal.length);
+      $('#badgeBelum').text(res.personilBelumTerjadwal.length);
+
+      // Render Tab 1: Daftar Pekerjaan & Detail Personil
+      const jobContainer = $('#listPekerjaanContainer').empty();
+      if (res.daftarPekerjaan.length === 0) {
+        jobContainer.html(`
+          <div class="text-center py-4 text-muted">
+            <i class="fas fa-calendar-times fa-2x mb-2"></i>
+            <p class="mb-2">Belum ada jadwal pekerjaan pada tanggal <strong>${tanggal}</strong>.</p>
+            <button class="btn btn-primary btn-sm" onclick="openCreateModal()">+ Buat Jadwal Sekarang</button>
+          </div>
+        `);
+      } else {
+        res.daftarPekerjaan.forEach((job, idx) => {
+          const personilItems = job.personils.map(p => `
+            <li class="list-group-item py-1 px-2 d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-user-hard-hat text-primary mr-1"></i> <strong>${p.nama}</strong> <small class="text-muted">(${p.nohp})</small></span>
+              <span class="badge badge-info">${p.pekerjaan_nama}</span>
+            </li>
+          `).join('');
+          jobContainer.append(`
+            <div class="card card-outline card-info mb-3">
+              <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                  <strong>${idx + 1}. ${job.client_nama}</strong>
+                  <span class="badge badge-secondary ml-2"><i class="fas fa-map-marker-alt mr-1"></i>${job.daerah_nama}</span>
+                  <span class="badge badge-primary ml-1"><i class="far fa-clock mr-1"></i>${job.waktu}</span>
+                </div>
+                <div class="ml-auto mt-1 mt-sm-0">
+                  <button class="btn btn-xs btn-success mr-1" onclick="previewWa(${job.jadwal_id})"><i class="fab fa-whatsapp"></i> Kirim WA</button>
+                  <button class="btn btn-xs btn-primary" onclick="editJadwal(${job.jadwal_id})"><i class="fas fa-edit"></i> Edit</button>
+                </div>
+              </div>
+              <div class="card-body py-2">
+                <div class="small text-muted mb-2"><strong>Keterangan:</strong> ${job.keterangan}</div>
+                <ul class="list-group list-group-flush border rounded">${personilItems}</ul>
+              </div>
+            </div>
+          `);
+        });
+      }
+
+      // Render Tab 2: Detail Personil Sudah Terjadwal
+      const tbodyT = $('#tableTerjadwal tbody').empty();
+      if (res.personilTerjadwal.length === 0) {
+        tbodyT.append('<tr><td colspan="8" class="text-center text-muted">Belum ada personil terjadwal pada tanggal ini.</td></tr>');
+      } else {
+        res.personilTerjadwal.forEach((p, idx) => {
+          const t0 = p.tugas[0];
+          const extra = p.tugas.length > 1 ? ` <span class="badge badge-warning">+${p.tugas.length - 1} tugas</span>` : '';
+          tbodyT.append(`
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${p.nama}</strong></td>
+              <td>${p.nohp}</td>
+              <td>${t0.client_nama}${extra}</td>
+              <td>${t0.daerah_nama}</td>
+              <td><span class="badge badge-info">${t0.pekerjaan_nama}</span></td>
+              <td>${t0.waktu}</td>
+              <td>
+                <button class="btn btn-xs btn-info" onclick="showPersonilDetail(${p.id})"><i class="fas fa-eye"></i> Detail</button>
+              </td>
+            </tr>
+          `);
+        });
+      }
+
+      // Render Tab 3: Personil Belum Memiliki Pekerjaan
+      const tbodyB = $('#tableBelum tbody').empty();
+      if (res.personilBelumTerjadwal.length === 0) {
+        tbodyB.append('<tr><td colspan="7" class="text-center text-success">Semua personil sudah memiliki jadwal pada tanggal ini!</td></tr>');
+      } else {
+        res.personilBelumTerjadwal.forEach((p, idx) => {
+          tbodyB.append(`
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${p.nama}</strong></td>
+              <td>${p.nohp}</td>
+              <td>${p.daerah_nama}</td>
+              <td><span class="badge badge-info">4x10: ${p.saldo_film_pendek}</span> <span class="badge badge-secondary">4x15: ${p.saldo_film_panjang}</span></td>
+              <td><span class="badge badge-warning">Belum Ada Pekerjaan</span></td>
+              <td>
+                <button class="btn btn-xs btn-primary" onclick="openCreateModal(${p.id})">
+                  <i class="fas fa-calendar-plus mr-1"></i> Jadwalkan
+                </button>
+              </td>
+            </tr>
+          `);
+        });
+      }
+    });
+
+    // Render Tab 4: Semua Jadwal
+    $.get('/api/penjadwalan', function(res) {
+      const tbody = $('#tableJadwal tbody').empty();
+      res.data.forEach((j, idx) => {
+        const list = j.items.map(it => `<li><strong>${it.personil_nama}</strong> (${it.pekerjaan_nama}) @ ${it.client_nama} - ${it.daerah_nama} [${it.waktu}]</li>`).join('');
+        const waBadge = j.wa_status === 'Terkirim'
+          ? `<span class="badge badge-success">Terkirim</span><br><small class="text-muted">${j.wa_sent_at || ''}</small>`
+          : `<span class="badge badge-secondary">${j.wa_status || 'Siap Kirim'}</span>`;
+        tbody.append(`
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${j.tanggal}</strong></td>
+            <td>Rev ${j.revisi}</td>
+            <td>${waBadge}</td>
+            <td><ul class="mb-0 pl-3 small">${list}</ul></td>
+            <td>
+              <button class="btn btn-xs btn-success mb-1" onclick="previewWa(${j.id})"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+              <button class="btn btn-xs btn-primary mb-1" onclick="editJadwal(${j.id})"><i class="fas fa-edit"></i> Edit</button>
+              <button class="btn btn-xs btn-danger mb-1" onclick="deleteJadwal(${j.id})"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>
+        `);
+      });
+    });
+  }
+
+  function showPersonilDetail(personilId) {
+    if (!currentSummary) return;
+    const p = currentSummary.personilTerjadwal.find(item => item.id === personilId);
+    if (!p) return;
+    const rows = p.tugas.map((t, i) => `
+      <div class="border rounded p-2 mb-2 bg-light">
+        <div><strong>#${i + 1} ${t.client_nama}</strong></div>
+        <div class="small">Lokasi: ${t.daerah_nama} | Waktu: <strong>${t.waktu}</strong></div>
+        <div class="small">Pekerjaan: <span class="badge badge-info">${t.pekerjaan_nama}</span></div>
+        <div class="small text-muted">Keterangan: ${t.keterangan}</div>
+      </div>
+    `).join('');
+    $('#detailPersonilBody').html(`
+      <p class="mb-2"><strong>${p.nama}</strong> (${p.nohp})<br>
+      <small class="text-muted">Saldo Film 4x10: ${p.saldo_film_pendek} | 4x15: ${p.saldo_film_panjang}</small></p>
+      <hr>
+      ${rows}
+    `);
+    $('#modalDetailPersonil').modal('show');
+  }
+
+  function showWaModal(id, waData) {
+    activeWaJadwalId = id;
+    $('#waText').text(waData.message);
+    $('#waMeLink').attr('href', waData.waMeUrl);
+    if (waData.wa_status === 'Terkirim' || waData.sent_at) {
+      $('#waStatusAlert').text(`Status: Terkirim (${waData.wa_sent_at || waData.sent_at})`).show();
+    } else {
+      $('#waStatusAlert').hide();
+    }
+    $('#modalWa').modal('show');
+  }
+
+  function previewWa(id) {
+    $.get('/api/penjadwalan/' + id + '/wa', function(res) {
+      showWaModal(id, res);
+    });
+  }
+
+  function triggerWaGateway() {
+    if (!activeWaJadwalId) return;
+    $.post('/api/penjadwalan/' + activeWaJadwalId + '/send-wa', function(res) {
+      $('#waStatusAlert').text(`Berhasil diproses (${res.mode === 'wapisender' ? 'Terkirim via Wapisender API' : 'Siap dikirim via WhatsApp'}) pada ${res.sent_at}`).show();
+      loadDashboard();
+    });
+  }
+
+  function copyWaMessage() {
+    const text = $('#waText').text();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+    }
+    $('#waStatusAlert').text('Pesan jadwal disalin ke clipboard!').show();
+  }
+
+  function deleteJadwal(id) {
+    if (!confirm('Hapus jadwal ini?')) return;
+    $.ajax({ url: '/api/penjadwalan/' + id, method: 'DELETE', success: () => loadDashboard() });
+  }
+
+  $(function() {
+    loadDashboard();
+    $('#filterTanggal').on('change', loadDashboard);
+
+    $('#formJadwal').on('submit', function(e) {
+      e.preventDefault();
+      const items = [];
+      $('.company-block').each(function() {
+        const block = $(this);
+        const idclient = Number(block.find('.inp-client').val());
+        const iddaerahproject = Number(block.find('.inp-daerah').val());
+        const waktu = block.find('.inp-waktu').val();
+        const keterangan = block.find('.inp-ket').val();
+        block.find('.personil-row').each(function() {
+          items.push({
+            idclient,
+            iddaerahproject,
+            waktu,
+            keterangan,
+            idpersonil: Number($(this).find('.inp-personil').val()),
+            idpekerjaan: Number($(this).find('.inp-pekerjaan').val()),
+          });
+        });
+      });
+
+      const editId = $('#editJadwalId').val();
+      const url = editId ? '/api/penjadwalan/' + editId : '/api/penjadwalan';
+      const method = editId ? 'PUT' : 'POST';
+      const sendWa = $('#sendWaOnSave').is(':checked');
+
+      $.ajax({
+        url,
+        method,
+        contentType: 'application/json',
+        data: JSON.stringify({
+          tanggal: $('#jadTanggal').val(),
+          items,
+          sendWa,
+        }),
+        success: function(res) {
+          $('#modalJadwal').modal('hide');
+          $('#filterTanggal').val($('#jadTanggal').val());
+          loadDashboard();
+          if (sendWa && res.wa) {
+            showWaModal(res.data.id, res.wa);
+          }
+        }
+      });
+    });
+  });
+</script>

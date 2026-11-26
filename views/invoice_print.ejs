@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Cetak Invoice <%= invoice.nomor %></title>
+  <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+  <style>
+    @media print { .no-print { display: none; } }
+    body { background: #fff; padding: 30px; font-family: Arial, sans-serif; color: #222; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="no-print mb-3 text-right">
+      <button onclick="window.print()" class="btn btn-primary btn-sm">Cetak / Simpan PDF</button>
+    </div>
+
+    <div class="row align-items-center border-bottom pb-3 mb-4">
+      <div class="col-7">
+        <img src="/img/terra.png" alt="PT Tritama Multikarya" style="max-height: 60px;">
+        <div class="mt-2 small">
+          <strong><%= perusahaan.nama_perusahaan %></strong><br>
+          <%= perusahaan.alamat %><br>
+          Telp: <%= perusahaan.no_telp %> | Email: <%= perusahaan.email %>
+        </div>
+      </div>
+      <div class="col-5 text-right">
+        <h2 class="text-uppercase font-weight-bold mb-1">INVOICE</h2>
+        <div><strong>No:</strong> <%= invoice.nomor %></div>
+        <div><strong>Tanggal:</strong> <%= invoice.tanggal_buat %></div>
+        <div><strong>Jatuh Tempo:</strong> <%= invoice.tanggal_kadaluarsa %></div>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-6">
+        <strong>Ditagihkan Kepada:</strong><br>
+        <strong><%= client.nama_perusahaan %></strong><br>
+        <%= client.alamat %><br>
+        UP: <%= client.pic %> (<%= client.no_telp %>)
+      </div>
+      <div class="col-6 text-right">
+        <strong>Referensi Project:</strong><br>
+        No. PO: <%= project.no_po %><br>
+        Pekerjaan: <%= project.pekerjaan %>
+      </div>
+    </div>
+
+    <table class="table table-bordered">
+      <thead class="thead-light">
+        <tr>
+          <th>No</th>
+          <th>Deskripsi Item</th>
+          <th>Qty</th>
+          <th>Harga Satuan</th>
+          <th class="text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (invoice.items && invoice.items.length > 0) { %>
+          <% invoice.items.forEach(function(item, i) { %>
+            <tr>
+              <td><%= i + 1 %></td>
+              <td><%= item.deskripsi %></td>
+              <td><%= item.qty %> <%= item.satuan %></td>
+              <td>Rp <%= Number(item.harga).toLocaleString('id-ID') %></td>
+              <td class="text-right">Rp <%= Number(item.total_harga).toLocaleString('id-ID') %></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td>1</td>
+            <td><%= project.pekerjaan %> (PO: <%= project.no_po %>)</td>
+            <td>1 Lot</td>
+            <td>Rp <%= Number(invoice.harga_project).toLocaleString('id-ID') %></td>
+            <td class="text-right">Rp <%= Number(invoice.harga_project).toLocaleString('id-ID') %></td>
+          </tr>
+        <% } %>
+      </tbody>
+      <tfoot>
+        <tr><th colspan="4" class="text-right">Subtotal</th><td class="text-right">Rp <%= Number(invoice.harga_project).toLocaleString('id-ID') %></td></tr>
+        <tr><th colspan="4" class="text-right">PPN (11%)</th><td class="text-right">Rp <%= Number(invoice.ppn).toLocaleString('id-ID') %></td></tr>
+        <tr><th colspan="4" class="text-right">PPh 23 (2%)</th><td class="text-right">- Rp <%= Number(invoice.pph).toLocaleString('id-ID') %></td></tr>
+        <tr class="bg-light"><th colspan="4" class="text-right">Grand Total</th><th class="text-right">Rp <%= Number(invoice.total).toLocaleString('id-ID') %></th></tr>
+      </tfoot>
+    </table>
+
+    <div class="row mt-4">
+      <div class="col-7">
+        <strong>Keterangan Pembayaran:</strong>
+        <p class="small" style="white-space: pre-line;"><%= invoice.additional %></p>
+      </div>
+      <div class="col-5 text-center">
+        <div>Hormat Kami,</div>
+        <img src="/img/ttd_meydi.png" alt="TTD" style="max-height: 75px; margin: 8px 0;">
+        <div><strong>PT Tritama Multikarya</strong></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
