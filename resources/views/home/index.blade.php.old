@@ -1,0 +1,292 @@
+@extends('layouts.content')
+
+@section('content')
+  <!-- Content Header (Page header) -->
+  
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1 class="m-0">Dashboard</h1>
+        </div><!-- /.col -->
+        <div class="col-sm-6">
+          <ol class="breadcrumb float-sm-right">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item active">Dashboard</li>
+          </ol>
+        </div><!-- /.col -->
+      </div><!-- /.row -->
+    </div><!-- /.container-fluid -->
+  </div>
+  <!-- /.content-header -->
+
+  @if(Session::get('role')=="Perusahaan")
+  
+  <div class="row">
+    <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <div class="small-box bg-info">
+        <div class="inner">
+          <h3>{{ $jumlahtransaksi }}</h3>
+
+          <p>Transaksi Terbaru</p>
+        </div>
+        <div class="icon">
+          <i class="ion ion-bag"></i>
+        </div>
+        <a href="{{ url('pesanan') }}" class="small-box-footer">Selengkapnya <i class="fas fa-arrow-circle-right"></i></a>
+      </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <div class="small-box bg-success">
+        <div class="inner">
+          <h3>{{ $jumlahproduk }}</h3>
+
+          <p>Produk</p>
+        </div>
+        <div class="icon">
+          <i class="nav-icon far fa fa-cubes"></i>
+        </div>
+        <a href="{{ url('produks') }}" class="small-box-footer">Selengkapnya <i class="fas fa-arrow-circle-right"></i></a>
+      </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <div class="small-box bg-warning">
+        <div class="inner">
+          <h3>{{ $jumlahtoko }}</h3>
+
+          <p>Toko</p>
+        </div>
+        <div class="icon">
+          <i class="nav-icon far fa fa-building"></i>
+        </div>
+        <a href="{{ url('toko') }}" class="small-box-footer">Selengkapnya <i class="fas fa-arrow-circle-right"></i></a>
+      </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <div class="small-box bg-danger">
+        <div class="inner">
+          <h3>{{ $jumlahuser }}</h3>
+
+          <p>Kasir</p>
+        </div>
+        <div class="icon">
+          <i class="nav-icon far fa fa-user"></i>
+        </div>
+        <a href="{{ url('karyawan') }}" class="small-box-footer">Selengkapnya <i class="fas fa-arrow-circle-right"></i></a>
+      </div>
+    </div>
+    <!-- ./col -->
+  </div>
+  @endif
+
+  <div class="row mx-1">
+    <div class="card col-sm-12">
+      <div class="card-header">
+      <h3 class="card-title">Daftar Pesanan Hari Ini</h3>
+      </div>
+      <!-- /.card-header -->
+      <div class="card-body">
+        <table id="data-table" class="data-table table table-bordered table-striped">
+          <thead>
+              <tr>
+              <th width="5%">No.</th>
+              <th width="12%">Kode Transaksi</th>
+              <th>Pembeli</th>
+              <th>Toko</th>
+              <th align="right">Total Bayar</th>
+              <th>Tanggal</th>
+              <th width="5%">Status</th>
+              </tr>
+          </thead>
+          <tbody>
+          </tbody>
+          <tfoot>
+          </tfoot>
+        </table>
+      </div>
+      <!-- /.card-body -->
+    </div>
+  </div>
+
+  <div class="row mx-1">
+    <div class="card bg-gradient-primary col-sm-8">
+      <div class="card-header border-0">
+        <h3 class="card-title">
+          <i class="fas fa-map-marker-alt mr-1"></i>
+          Visitors
+        </h3>
+        <!-- card tools -->
+        <div class="card-tools">
+          <button type="button" class="btn btn-primary btn-sm daterange" title="Date range">
+            <i class="far fa-calendar-alt"></i>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" data-card-widget="collapse" title="Collapse">
+            <i class="fas fa-minus"></i>
+          </button>
+        </div>
+        <!-- /.card-tools -->
+      </div>
+      <div class="card-body">
+        <div id="world-map" style="height: 250px; width: 100%;"></div>
+      </div>
+      <!-- /.card-body-->
+      <div class="card-footer bg-transparent">
+        <div class="row">
+          <div class="col-4 text-center">
+            <div id="sparkline-1"></div>
+            <div class="text-white">Visitors</div>
+          </div>
+          <!-- ./col -->
+          <div class="col-4 text-center">
+            <div id="sparkline-2"></div>
+            <div class="text-white">Online</div>
+          </div>
+          <!-- ./col -->
+          <div class="col-4 text-center">
+            <div id="sparkline-3"></div>
+            <div class="text-white">Sales</div>
+          </div>
+          <!-- ./col -->
+        </div>
+        <!-- /.row -->
+      </div>
+    </div>
+
+    <div class="col-sm-4">
+      {{-- <div class="card-header">
+        <h3 class="card-title">Produk Terlaris</h3>
+      </div> --}}
+      <!-- /.card-header -->
+      <div class="col-md-12">
+        <p class="text-center">
+          <strong>Produk Terlaris</strong>
+        </p>
+        <div class="overflow-auto" style="height: 40vh;">
+          @foreach($dataprodukpesanan as $vdata)
+            <div class="progress-group">
+              {{ $vdata->nama_produk }}
+              <span class="float-right"><b>({{ $vdata->jumlah_produk }})</b></span>
+              <div class="progress progress-sm">
+                <div class="progress-bar {{ $arr_color[array_rand($arr_color, 1)] }}" style="width: {{ ($vdata->jumlah_produk/$totalprodukpesanan)*100 }}%"></div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+        
+        {{-- <div class="progress-group">
+          Add Products to Cart
+          <span class="float-right"><b>160</b>/200</span>
+          <div class="progress progress-sm">
+            <div class="progress-bar bg-primary" style="width: 80%"></div>
+          </div>
+        </div>
+        <!-- /.progress-group -->
+
+        <div class="progress-group">
+          Complete Purchase
+          <span class="float-right"><b>310</b>/400</span>
+          <div class="progress progress-sm">
+            <div class="progress-bar bg-danger" style="width: 75%"></div>
+          </div>
+        </div>
+
+        <!-- /.progress-group -->
+        <div class="progress-group">
+          <span class="progress-text">Visit Premium Page</span>
+          <span class="float-right"><b>480</b>/800</span>
+          <div class="progress progress-sm">
+            <div class="progress-bar bg-success" style="width: 60%"></div>
+          </div>
+        </div>
+
+        <!-- /.progress-group -->
+        <div class="progress-group">
+          Send Inquiries
+          <span class="float-right"><b>250</b>/500</span>
+          <div class="progress progress-sm">
+            <div class="progress-bar bg-warning" style="width: 50%"></div>
+          </div>
+        </div>
+        <!-- /.progress-group -->
+      </div> --}}
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    $(function () {
+       
+      $.ajaxSetup({
+          headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          }
+      });
+  
+      var formMessages = $('#form-messages');
+      
+      var table = $('.data-table').DataTable({
+          processing: true,
+          serverSide: true,
+          "info":     false,
+          "bFilter":  false,
+          "bLengthChange": false,
+          ajax: {
+              "url": "{{ url('pesanan') }}",
+              "type": "GET",
+              "data": function(d){
+                let date = new Date();
+
+                let month = date.getMonth()+1;
+                let day = date.getDate();
+
+                let output = (day<10 ? '0' : '') + day +'-'+(month<10 ? '0' : '') + month + '-' +date.getFullYear();
+
+                d.tanggalawal = output;
+                d.tanggalakhir = output;
+                d.toko = '';
+              }
+          },
+          columns: [
+            {data: 'id', name: 'id'},
+            {data: 'kode_transaksi', name: 'kode_transaksi'},
+            {data: 'pembeli', name: 'pembeli'},
+            {data: 'nama_toko', name: 'nama_toko'},
+            {data: 'total_bayar', name: 'total_bayar', className: "text-right"},
+            {data: 'tanggal', name: 'tanggal', render: function(data, type, row){
+                    return moment(data).format("DD-MM-YYYY HH:mm:ss");
+                }
+            },
+            {data: 'status', name: 'status', render: function(data, type, row){
+                    if(data=="lunas"){
+                        return "<span class='badge badge-success'>Lunas</span>";
+                    }else if(data=="pesan"){
+                        return "<span class='badge badge-warning'>Pesan</span>";
+                    }
+                }
+            },
+          ],
+          columnDefs: [
+            {
+              targets: 4,
+              render: $.fn.dataTable.render.number(',', '.', 0, ''),
+            }
+          ],
+      });
+
+      table.on('order.dt search.dt', function () {
+        let i = 1;
+ 
+          table.cells(null, 0, { search: 'applied', order: 'applied' }).every(function (cell) {
+              this.data(i++);
+          });
+      }).draw();
+
+    });
+  </script>
+@endsection
